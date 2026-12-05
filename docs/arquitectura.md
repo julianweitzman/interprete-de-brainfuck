@@ -31,16 +31,13 @@ src/
 ├── parser.rs
 ├── interpreter.rs
 └── error.rs
-tests/
-├── interpreter.rs
-└── fixtures/
 examples/
 docs/
 ├── brainfuck.md
 └── arquitectura.md
 ```
 
-Las pruebas unitarias se ubican junto al código; `tests/` contiene pruebas del recorrido completo y `fixtures/`, sus archivos de entrada. `examples/` reúne programas `.bf` para probar manualmente.
+`examples/` reúne programas `.bf` de ejemplo.
 
 ## Componentes y contratos
 
@@ -48,7 +45,7 @@ Las pruebas unitarias se ubican junto al código; `tests/` contiene pruebas del 
 
 Lee la ruta recibida por argumentos, carga el archivo fuente como texto UTF-8 y llama al preprocesador, al lexer, al parser y al intérprete en ese orden. Conecta la ejecución con la entrada y salida estándar, informa errores por la salida de errores y termina con un código distinto de cero cuando falla.
 
-`lib.rs` expone los módulos para que el ejecutable y las pruebas compartan la misma implementación.
+`lib.rs` expone los módulos que utiliza el ejecutable.
 
 ### Preprocesador: `preprocessor.rs`
 
@@ -105,19 +102,10 @@ El comportamiento de ejecución se define así:
 | Salida | `.` escribe el byte de la celda actual. |
 | Bucles | `[` salta si la celda actual vale 0; `]` vuelve si es distinta de 0. |
 
-Los flujos de entrada y salida se reciben como dependencias, por ejemplo mediante `Read` y `Write` de Rust. Esto permite usar la terminal o buffers en memoria para comprobar programas sin interacción manual.
+Los flujos de entrada y salida se reciben como dependencias, por ejemplo mediante `Read` y `Write` de Rust. Esto permite usar la terminal o buffers en memoria.
 
 ### Errores: `error.rs`
 
 Agrupa los errores de lectura del archivo, sintaxis, límites de memoria y entrada o salida. Los módulos devuelven errores al punto de entrada, que decide cómo mostrarlos.
 
 Para errores asociados al código fuente, se informa línea y columna desde 1 en el archivo original. El preprocesador conserva para cada carácter retenido su posición original; el lexer la transfiere a los tokens y el parser a las instrucciones. Las columnas se cuentan por caracteres Unicode, considerando una tabulación como un carácter.
-
-## Comprobaciones
-
-- Preprocesador: comentarios al final del archivo, instrucciones dentro de comentarios, líneas vacías y las tres formas de salto de línea; comprobar que la línea siguiente sigue procesándose.
-- Lexer: reconocimiento de los ocho símbolos y descarte de texto restante.
-- Parser: bucles vacíos y anidados, aperturas sin cierre y cierres sin apertura.
-- Posiciones: errores después de comentarios y saltos de línea que señalen la ubicación original.
-- Intérprete: aritmética circular, límites de memoria, entrada, fin de entrada, salida y saltos de bucles.
-- Integración: programas completos con salida conocida y archivos con errores de sintaxis que no produzcan salida del programa.
