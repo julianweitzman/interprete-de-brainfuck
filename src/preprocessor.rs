@@ -1,3 +1,5 @@
+use std::string;
+
 struct Preprocessor {
     source: Vec<String>,
 }
@@ -13,5 +15,16 @@ impl Preprocessor {
             .iter()
             .map(|linea| linea.split('#').next().unwrap_or("").to_string())
             .collect();
+    }
+
+    fn juntar_a_string(&self) -> String {
+        self.source.join("")
+    }
+
+    fn procesar_source(source: Vec<String>) -> String {
+        let preprocessor = Preprocessor::new(source);
+
+        preprocessor.eliminar_comentarios();
+        preprocessor.juntar_a_string()
     }
 }
