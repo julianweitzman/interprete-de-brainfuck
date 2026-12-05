@@ -56,10 +56,6 @@ Partiendo de memoria en cero, `+++` deja la primera celda en 3. Después, `>` mu
 
 La coma lee un byte y el punto lo escribe. Si la entrada contiene `A`, la salida será `A`. Con caracteres codificados en varios bytes, una sola coma lee únicamente uno de esos bytes.
 
-## Alcance en este proyecto
-
-Esta página describe el lenguaje. El programa actual en `src/main.rs` solo imprime `Hello, world!`; todavía no implementa un intérprete de Brainfuck.
-
 ## Referencia
 
 - [Brainfuck en Wikipedia](https://es.wikipedia.org/wiki/Brainfuck): descripción del lenguaje, sus instrucciones y ejemplos.
