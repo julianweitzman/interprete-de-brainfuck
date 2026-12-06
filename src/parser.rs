@@ -6,12 +6,12 @@ use crate::{
     }
 };
 
-struct Parser {
+pub struct Parser {
     source: TokenStreem,
     ptr: usize,
 }
 
-enum Ast {
+pub enum Ast {
     MoveRight,
     MoveLeft,
     Increment,
@@ -22,14 +22,14 @@ enum Ast {
 }
 
 impl Parser {
-    fn new(source: TokenStreem) -> Self {
+    pub fn new(source: TokenStreem) -> Self {
         Self {
             source,
             ptr: 0,
          }
     }
 
-    fn procesar(&mut self) -> Result<Vec<Ast>, ParserError> {
+    pub fn procesar(&mut self) -> Result<Vec<Ast>, ParserError> {
         let mut body: Vec<Ast> = Vec::new();
         let mut pila: Vec<Vec<Ast>> = Vec::new();
 
