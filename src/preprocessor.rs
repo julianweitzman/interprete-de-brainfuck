@@ -22,7 +22,7 @@ impl Preprocessor {
     }
 
     fn procesar_source(source: Vec<String>) -> String {
-        let preprocessor = Preprocessor::new(source);
+        let mut preprocessor = Preprocessor::new(source);
 
         preprocessor.eliminar_comentarios();
         preprocessor.juntar_a_string()
