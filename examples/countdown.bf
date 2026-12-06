@@ -1,8 +1,9 @@
-# Imprime 9876543210 y un salto de linea.
-# La primera celda cuenta y la segunda guarda el caracter ASCII.
+# Imprime los digitos del 9 al 0, cada uno en una linea.
+# La primera celda cuenta, la segunda guarda el caracter ASCII
+# y la tercera guarda el salto de linea.
 +++++++++
 [>++++++<-]>+++
 <+++++++++
-[>.-<-]
->.
-[-]++++++++++.
+>>++++++++++<<
+[>.>.<-<-]
+>.>.

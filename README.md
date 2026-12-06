@@ -24,7 +24,7 @@ cargo run -- ruta/al/programa.bf
 
 - [hello.bf](examples/hello.bf): imprime `Hello World!` y un salto de línea. Usa bucles para inicializar las celdas y generar los caracteres.
 - [echo.bf](examples/echo.bf): repite los bytes de entrada hasta llegar al fin de la entrada (EOF) o recibir un byte cero.
-- [countdown.bf](examples/countdown.bf): imprime `9876543210` y un salto de línea usando un contador y una celda para el carácter ASCII.
+- [countdown.bf](examples/countdown.bf): imprime los dígitos del `9` al `0`, cada uno en una línea.
 - [add.bf](examples/add.bf): suma 2 y 3 mediante un bucle e imprime `5` y un salto de línea.
 - [uppercase.bf](examples/uppercase.bf): lee una letra ASCII minúscula (`a` a `z`) e imprime su mayúscula y un salto de línea. Procesa solo el primer byte y no valida la entrada.
 - [calculadora.bf](examples/calculadora.bf): lee dos enteros `i32` y un operador (`+`, `-`, `*` o `/`) e imprime el resultado. Incluye comentarios sobre la memoria y cada fase del cálculo.
@@ -45,7 +45,7 @@ cargo run -- examples/add.bf
 printf 'a' | cargo run -- examples/uppercase.bf
 ```
 
-Las salidas son, respectivamente, `9876543210`, `5` y `A`, cada una seguida de un salto de línea.
+Las salidas son, respectivamente, los dígitos del `9` al `0` (uno por línea), `5` y `A`, con un salto de línea final.
 
 ### Calculadora
 
