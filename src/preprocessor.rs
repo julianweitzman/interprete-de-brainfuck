@@ -1,6 +1,4 @@
-use std::string;
-
-struct Preprocessor {
+pub struct Preprocessor {
     source: Vec<String>,
 }
 
@@ -21,7 +19,7 @@ impl Preprocessor {
         self.source.join("")
     }
 
-    fn procesar_source(source: Vec<String>) -> String {
+    pub fn procesar_source(source: Vec<String>) -> String {
         let mut preprocessor = Preprocessor::new(source);
 
         preprocessor.eliminar_comentarios();
