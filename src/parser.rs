@@ -29,22 +29,29 @@ impl Parser {
          }
     }
 
-    fn procesar(&mut self, en_loop: bool) -> Result<Vec<Ast>, ParserError> {
+    fn procesar(&mut self) -> Result<Vec<Ast>, ParserError> {
         let mut body: Vec<Ast> = Vec::new();
+        let mut pila: Vec<Vec<Ast>> = Vec::new();
 
         while let Some(&token) = self.source.get(self.ptr) {
             self.ptr += 1;
             match token {
-                TokenKind::LoopStart => body.push(Ast::Loop(self.procesar(true)?)),
-                TokenKind::LoopEnd if en_loop => return Ok(body),
+                TokenKind::LoopStart => pila.push(std::mem::take(&mut body)),
+                TokenKind::LoopEnd => {
+                    let mut padre: Vec<Ast> = pila
+                        .pop()
+                        .ok_or(ParserError::LoopTokenError(token))?;
+                    padre.push(Ast::Loop(body));
+                    body = padre;
+                }
                 _ => body.push(Self::token_to_ast(token)?),
             }
         }
 
-        if en_loop {
-            Err(ParserError::NotLoopEndTokenError)
-        } else {
+        if pila.is_empty() {
             Ok(body)
+        } else {
+            Err(ParserError::NotLoopEndTokenError)
         }
     }
 
