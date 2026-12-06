@@ -1,1 +1,18 @@
+use std::fmt;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LexerError {
+    CaracterInvalido(char),
+}
+
+impl fmt::Display for LexerError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::CaracterInvalido(caracter) => {
+                write!(f, "Carácter inválido: {caracter:?}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for LexerError {}
