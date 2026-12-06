@@ -15,6 +15,7 @@ pub enum ParserError {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InterpreterError {
+    IoError(std::io::ErrorKind),
     OutOfRangeError,
 }
 
