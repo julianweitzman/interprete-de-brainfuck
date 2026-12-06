@@ -10,7 +10,7 @@ pub enum LexerError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParserError {
     LoopTokenError(TokenKind),
-    NotLoopEndTokenError
+    NotLoopEndTokenError,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

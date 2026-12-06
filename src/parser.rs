@@ -1,9 +1,6 @@
 use crate::{
-    error::ParserError, 
-    lexer::{
-        TokenKind, 
-        TokenStreem
-    }
+    error::ParserError,
+    lexer::{TokenKind, TokenStreem},
 };
 
 pub struct Parser {
@@ -21,12 +18,9 @@ pub enum Ast {
     Loop(Vec<Ast>),
 }
 
-impl Parser {
+impl Parser {
     pub fn new(source: TokenStreem) -> Self {
-        Self {
-            source,
-            ptr: 0,
-         }
+        Self { source, ptr: 0 }
     }
 
     pub fn procesar(&mut self) -> Result<Vec<Ast>, ParserError> {
@@ -38,9 +32,8 @@ impl Parser {
             match token {
                 TokenKind::LoopStart => pila.push(std::mem::take(&mut body)),
                 TokenKind::LoopEnd => {
-                    let mut padre: Vec<Ast> = pila
-                        .pop()
-                        .ok_or(ParserError::LoopTokenError(token))?;
+                    let mut padre: Vec<Ast> =
+                        pila.pop().ok_or(ParserError::LoopTokenError(token))?;
                     padre.push(Ast::Loop(body));
                     body = padre;
                 }
@@ -58,13 +51,12 @@ impl Parser {
     fn token_to_ast(token: TokenKind) -> Result<Ast, ParserError> {
         match token {
             TokenKind::MoveRight => Ok(Ast::MoveRight),
-            TokenKind::MoveLeft  => Ok(Ast::MoveLeft),
+            TokenKind::MoveLeft => Ok(Ast::MoveLeft),
             TokenKind::Increment => Ok(Ast::Increment),
             TokenKind::Decrement => Ok(Ast::Decrement),
-            TokenKind::Output    => Ok(Ast::Output),
-            TokenKind::Input     => Ok(Ast::Input),
-            TokenKind::LoopStart |
-            TokenKind::LoopEnd   => Err(ParserError::LoopTokenError(token)),
+            TokenKind::Output => Ok(Ast::Output),
+            TokenKind::Input => Ok(Ast::Input),
+            TokenKind::LoopStart | TokenKind::LoopEnd => Err(ParserError::LoopTokenError(token)),
         }
     }
 }
