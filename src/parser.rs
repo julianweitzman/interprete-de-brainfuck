@@ -34,18 +34,15 @@ impl Parser {
     }
 
     fn procesar_loop(&mut self) -> Result<Ast, ParserError> {
-        let mut token_streem: TokenStreem = vec![];
+        let mut body: Vec<Ast> = Vec::new();
 
         while let Some(&token) = self.source.get(self.ptr) {
             self.ptr += 1;
-            if token == TokenKind::LoopEnd {
-                let body = token_streem
-                    .into_iter()
-                    .map(Self::token_to_ast)
-                    .collect::<Result<Vec<_>, _>>()?;
-                return Ok(Ast::Loop(body));
+            match token {
+                TokenKind::LoopStart => body.push(self.procesar_loop()?),
+                TokenKind::LoopEnd => return Ok(Ast::Loop(body)),
+                _ => body.push(Self::token_to_ast(token)?),
             }
-            token_streem.push(token);
         }
 
         Err(ParserError::NotLoopEndTokenError)
