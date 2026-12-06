@@ -10,6 +10,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 class BF:
+    """Emite instrucciones y sigue la posicion del puntero durante la generacion.
+
+    self.p describe donde quedara el puntero al ejecutar el texto emitido;
+    no es el puntero de una calculadora ejecutandose en Python.
+    """
     def __init__(self):
         self.p = 0
         self.parts = []
@@ -25,6 +30,8 @@ class BF:
     def set(self, n, v): self.clear(n); self.change(n, v)
     @contextmanager
     def temps(self, count=1):
+        # Reservar evita que dos condiciones anidadas compartan una celda viva.
+        # Limpiar al entrar y salir permite reutilizar los auxiliares con seguridad.
         cells = []
         for _ in range(count):
             cell = min(self.free, key=lambda c: abs(c - self.p))
@@ -40,8 +47,11 @@ class BF:
         yield
         self.at(n); self.emit(']')
     def move(self, a, b):
+        # Transferencia destructiva: suma a sobre b y deja a en cero.
+        # El llamador limpia b si necesita reemplazar su contenido.
         with self.loop(a): self.change(a, -1); self.change(b)
     def copy(self, a, b):
+        # Repartir a entre b y t; devolver luego t a a conserva el origen.
         assert a != b
         self.clear(b)
         with self.temps() as t:
@@ -50,6 +60,7 @@ class BF:
             self.move(t, a)
     @contextmanager
     def when(self, a):
+        # Ejecutar una sola vez si a no es cero, sin consumir el valor de a.
         with self.temps() as t:
             self.copy(a, t)
             with self.loop(t):
@@ -57,6 +68,7 @@ class BF:
                 yield
     @contextmanager
     def zero(self, a):
+        # Bandera inicialmente cierta; cualquier valor no nulo de a la apaga.
         with self.temps() as flag:
             self.set(flag, 1)
             with self.when(a): self.clear(flag)
@@ -65,6 +77,7 @@ class BF:
                 yield
     @contextmanager
     def equals(self, a, value):
+        # a == value equivale a que su diferencia sea cero en una copia.
         with self.temps() as t:
             self.copy(a, t); self.change(t, -value)
             with self.zero(t): yield
@@ -87,13 +100,19 @@ def zero_array(a):
 
 @contextmanager
 def rows(count):
-    # Runtime traversal: the closing bracket examines the NEXT row marker.
+    # Este bucle recorre filas durante la ejecucion del .bf, no en Python.
+    # Su cuerpo se emite una vez usando direcciones de la primera fila.
+    # Al avanzar 32 celdas antes de ], la siguiente vuelta opera sobre otra fila.
+    # Todos los temporales del cuerpo deben estar dentro de la fila: las celdas
+    # globales reservadas por condiciones exteriores no pueden ser pisadas.
+    # La marca de la fila siguiente a la ultima permanece en cero y detiene el bucle.
     for i in range(count): b.set(60 + i * 32 + 26, 1)
     saved_free = b.free
     b.free = list(range(66, 86))
     b.at(86); b.emit('[')
     yield
     b.clear(86); b.at(118); b.emit(']')
+    # Corregir el seguimiento estatico: al terminar estaremos en el centinela.
     b.p = 60 + count * 32 + 26
     b.free = saved_free
 
@@ -101,12 +120,16 @@ def copy_array(a, dest):
     with rows(len(a)): b.copy(a[0], dest[0])
 
 def classify_digit():
+    # ASCII 48..57 son caracteres; DIGIT contiene su valor numerico 0..9.
+    # ISDIGIT distingue el caracter cero de un separador o del fin de entrada.
     b.clear(ISDIGIT); b.clear(DIGIT)
     for n in range(10):
         with b.equals(CHAR, 48 + n):
             b.set(ISDIGIT, 1); b.set(DIGIT, n)
 
 def skip_space(newline=True):
+    # Conservar CHAR al encontrar el primer byte que no sea espacio admitido.
+    # Despues del segundo numero, LF debe finalizar la expresion, no consumirse.
     with b.temps() as repeat:
         b.set(repeat, 1)
         with b.loop(repeat):
@@ -116,7 +139,10 @@ def skip_space(newline=True):
             with b.when(repeat): b.read()
 
 def subtract(x, y, out):
-    # Row-local borrow is carried into the next row before advancing.
+    # Restar magnitudes de unidades a decenas, etc., propagando el prestamo.
+    # Si una columna contiene cero, convertirlo en diez antes de decrementar.
+    # El resultado temporal de una resta negativa queda modulo 10**20; nunca
+    # se imprime: BORROW indica que hay que invertir el orden de los operandos.
     assert out != x and out != y
     b.clear(87)
     with rows(len(x)):
@@ -130,6 +156,8 @@ def subtract(x, y, out):
     b.clear(BORROW); b.move(60 + len(x) * 32 + 27, BORROW)
 
 def add_to(x, dest):
+    # Sumar digitos y acarreo anterior. Al llegar a diez, escribir cero y
+    # llevar uno a la siguiente columna. El origen x queda intacto.
     b.clear(88)
     with rows(len(x)):
         with b.temps() as n:
@@ -146,12 +174,16 @@ def set_limit(sign):
     with b.when(sign): b.change(LIMIT[0])
 
 def check_range(value, sign):
+    # limite - magnitud pide un prestamo final solo si la magnitud es excesiva.
+    # BAD es persistente: una comprobacion correcta no borra errores anteriores.
     set_limit(sign)
     subtract(LIMIT, value, T)
     with b.when(BORROW): b.set(BAD, 1)
 
 def read_number(value, sign, label):
     b.note('Leer ' + label + ': signo opcional y uno o mas digitos ASCII.')
+    b.note('CHAR conserva el primer byte aun no interpretado. Saltar espacios no consume el siguiente elemento.')
+    b.note('Signo 0 significa positivo; signo 1 significa negativo. El signo se guarda aparte de la magnitud.')
     skip_space()
     with b.temps() as had_sign:
         with b.equals(CHAR, 45): b.set(sign, 1); b.set(had_sign, 1)
@@ -159,11 +191,15 @@ def read_number(value, sign, label):
         with b.when(had_sign): b.read()
     b.note('Cada digito desplaza la magnitud una posicion decimal: valor = valor * 10 + digito.')
     b.note('La coma consume el siguiente byte; el bucle termina al encontrar un separador o EOF.')
+    b.note('Ejemplo: leer 1 guarda [1,0,...]; leer despues 2 produce [2,1,0,...], es decir, doce.')
+    b.note('ISDIGIT distingue el caracter ASCII 0, cuyo valor es 48, del byte cero usado al alcanzar EOF.')
     b.clear(SEEN)
     classify_digit()
     with b.loop(ISDIGIT):
         b.set(SEEN, 1)
-        # A valid i32 magnitude has at most ten significant decimal digits.
+        # Antes de desplazar, un digito no nulo en la posicion 9 indica
+        # que el siguiente paso excederia diez cifras significativas.
+        # Los ceros iniciales no cuentan: desplazar cero sigue dando cero.
         with b.when(value[9]): b.set(BAD, 1)
         for i in range(9, 0, -1):
             b.clear(value[i]); b.move(value[i - 1], value[i])
@@ -171,9 +207,11 @@ def read_number(value, sign, label):
         b.read(); classify_digit()
     with b.zero(SEEN): b.set(BAD, 1)
     b.note('Comprobar el rango de ' + label + ': maximo 2147483647 o magnitud 2147483648 si es negativo.')
+    b.note('Restar magnitud al limite en un temporal: si queda un prestamo final, activar BAD sin borrar errores previos.')
     check_range(value, sign)
 
 def xor_signs():
+    # Producto y cociente son negativos exactamente cuando los signos difieren.
     b.copy(SA, SR)
     with b.when(SB):
         with b.temps() as inverse:
@@ -241,6 +279,8 @@ with b.temps() as valid_end:
     with b.zero(valid_end): b.set(BAD, 1)
 
 b.note('Calcular solo si ambos numeros y el operador son validos.')
+b.note('Las banderas de operador seleccionan una unica rama; las otras se saltan mediante bucles condicionales.')
+b.note('A y B son magnitudes: para -12, A guarda unidades 2 y decenas 1; SA vale 1.')
 with b.zero(BAD):
     b.note('SUMA Y RESTA: restar equivale a cambiar el signo B y sumar.')
     with b.when(MINUS):
@@ -254,6 +294,8 @@ with b.zero(BAD):
         with b.when(sum_or_sub): signed_add()
     b.note('MULTIPLICACION: por cada digito B[j], sumar A desplazado j posiciones tantas veces como indique B[j].')
     b.note('Cada columna propaga un acarreo decimal; se conserva el producto completo en veinte digitos.')
+    b.note('Ejemplo 12 * 34: sumar cuatro veces 12 y tres veces 120, para obtener 408.')
+    b.note('El signo del producto es negativo si solo uno de los operandos es negativo.')
     with b.when(TIMES):
         xor_signs()
         for j in range(10):
@@ -264,6 +306,11 @@ with b.zero(BAD):
                     b.change(repeat, -1)
                     add_to(A[:20-j], R[j:])
     b.note('DIVISION: detectar divisor cero antes de iniciar la division larga decimal.')
+    b.note('Un divisor con todos sus digitos en cero activa BAD; no se ejecuta el bucle de restas.')
+    b.note('En cada paso: resto = resto * 10 + siguiente digito; cada resta exitosa suma uno al digito del cociente.')
+    b.note('El resto anterior es menor que el divisor, por lo que cada digito del cociente requiere como maximo nueve restas.')
+    b.note('Ejemplo 17 / 5: al bajar 1 no se puede restar; al bajar 7, tres restas dejan resto 2 y cociente 3.')
+    b.note('Se descarta el resto y se aplica el signo al cociente; por eso -17 / 5 imprime -3.')
     with b.when(DIVIDE):
         xor_signs()
         with b.temps() as nonzero:
@@ -295,6 +342,8 @@ with b.zero(BAD):
         with b.when(nonzero):
             with b.when(SR): b.text('-')
     b.note('Recorrer los diez digitos de mayor a menor omitiendo ceros iniciales; imprimir al menos el cero final.')
+    b.note('Para imprimir un digito se suma 48 y se usa punto: el valor 5 pasa a ASCII 53, caracter 5.')
+    b.note('Luego se resta 48 para restaurar el valor numerico. Terminar la salida con un salto de linea ASCII 10.')
     with b.temps() as started:
         for j in range(9, -1, -1):
             with b.when(R[j]): b.set(started, 1)
@@ -303,7 +352,8 @@ with b.zero(BAD):
                 b.change(R[j], 48); b.at(R[j]); b.emit('.'); b.change(R[j], -48)
     b.text('\n')
 
-# Keep the artifact easy to inspect in a terminal: wrap code, preserve section comments.
+# Simplificar movimientos consecutivos y limitar las lineas de codigo a 100
+# caracteres. Las notas quedan intactas y no forman parte del programa ejecutable.
 raw = ''.join(b.parts)
 import re
 def collapse_moves(match):

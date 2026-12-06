@@ -49,6 +49,8 @@ Las salidas son, respectivamente, `9876543210`, `5` y `A`, cada una seguida de u
 
 ### Calculadora
 
+Consulta [cómo funciona la calculadora](docs/calculadora.md) para ver la distribución de memoria, ejemplos de lectura y los algoritmos de cada operación.
+
 Introduce una expresión con el formato `número operador número`, seguida de Enter o EOF:
 
 ```bash

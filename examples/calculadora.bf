@@ -40,6 +40,10 @@
 # Los bucles de copia conservan el original mediante una celda auxiliar; [-] limpia una celda.
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>,
 # Leer el primer numero: signo opcional y uno o mas digitos ASCII.
+
+# CHAR conserva el primer byte aun no interpretado. Saltar espacios no consume el siguiente elemento.
+
+# Signo 0 significa positivo; signo 1 significa negativo. El signo se guarda aparte de la magnitud.
 <[-][-]+[[-]<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>---------<[-][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[
 ->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>[-]+<<][-]>[-][-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>----------<[
 -][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>[-]+<<][-]>[-][-][-]<[-]>>>[-<<+
@@ -54,6 +58,10 @@
 # Cada digito desplaza la magnitud una posicion decimal: valor = valor * 10 + digito.
 
 # La coma consume el siguiente byte; el bucle termina al encontrar un separador o EOF.
+
+# Ejemplo: leer 1 guarda [1,0,...]; leer despues 2 produce [2,1,0,...], es decir, doce.
+
+# ISDIGIT distingue el caracter ASCII 0, cuyo valor es 48, del byte cero usado al alcanzar EOF.
 >>>>>[-]<<[-]<[-]<<[-][-]<[-]>>[-<+<+>>]<<[->>+<<][-]>----------------------------------------------
 --<[-][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>>>[-]+<[-]<<<][-]>[-][-][-]<
 [-]>>[-<+<+>>]<<[->>+<<][-]>-------------------------------------------------<[-][-]+<[-][-]<[-]>>>[
@@ -126,6 +134,8 @@
 <<<][-]>[-]>>>]<<<[-][-]+<[-][-]<[-]>>>>>>>[-<<<<<<+<+>>>>>>>]<<<<<<<[->>>>>>>+<<<<<<<][-]>[[-]>[-]<
 ][-]>[[-]>>>>>>[-]+<<<<<<][-]
 # Comprobar el rango de el primer numero: maximo 2147483647 o magnitud 2147483648 si es negativo.
+
+# Restar magnitud al limite en un temporal: si queda un prestamo final, activar BAD sin borrar errores previos.
 >>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 >[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -226,6 +236,10 @@
 >>>>>>>+<<<<<<<<<<<<<<<][-]>[[-]>[-]+<][-][-][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>[[-]>[-]<
 ][-]>[[-]>>>>>>>[-]+<<<<<<<][-]>[-]>,
 # Leer el segundo numero: signo opcional y uno o mas digitos ASCII.
+
+# CHAR conserva el primer byte aun no interpretado. Saltar espacios no consume el siguiente elemento.
+
+# Signo 0 significa positivo; signo 1 significa negativo. El signo se guarda aparte de la magnitud.
 <[-][-]+[[-]<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>---------<[-][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[
 ->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>[-]+<<][-]>[-][-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>----------<[
 -][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>[-]+<<][-]>[-][-][-]<[-]>>>[-<<+
@@ -240,6 +254,10 @@
 # Cada digito desplaza la magnitud una posicion decimal: valor = valor * 10 + digito.
 
 # La coma consume el siguiente byte; el bucle termina al encontrar un separador o EOF.
+
+# Ejemplo: leer 1 guarda [1,0,...]; leer despues 2 produce [2,1,0,...], es decir, doce.
+
+# ISDIGIT distingue el caracter ASCII 0, cuyo valor es 48, del byte cero usado al alcanzar EOF.
 >>>>>[-]<<[-]<[-]<<[-][-]<[-]>>[-<+<+>>]<<[->>+<<][-]>----------------------------------------------
 --<[-][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>>>[-]+<[-]<<<][-]>[-][-][-]<
 [-]>>[-<+<+>>]<<[->>+<<][-]>-------------------------------------------------<[-][-]+<[-][-]<[-]>>>[
@@ -312,6 +330,8 @@
 ]+++++++++<<<][-]>[-]>>>]<<<[-][-]+<[-][-]<[-]>>>>>>>[-<<<<<<+<+>>>>>>>]<<<<<<<[->>>>>>>+<<<<<<<][-]
 >[[-]>[-]<][-]>[[-]>>>>>>[-]+<<<<<<][-]
 # Comprobar el rango de el segundo numero: maximo 2147483647 o magnitud 2147483648 si es negativo.
+
+# Restar magnitud al limite en un temporal: si queda un prestamo final, activar BAD sin borrar errores previos.
 >>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 >[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>[-]>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -401,6 +421,10 @@
 +>>>]<<<[->>>+<<<][-]>[[-]>[-]<][-]>[[-]>>[-]+<<][-]>[-][-][-]+<[-][-]<[-]>>>[-<<+<+>>>]<<<[->>>+<<<
 ][-]>[[-]>[-]<][-]>[[-]>>>>>>>[-]+<<<<<<<][-]>[-]
 # Calcular solo si ambos numeros y el operador son validos.
+
+# Las banderas de operador seleccionan una unica rama; las otras se saltan mediante bucles condicionales.
+
+# A y B son magnitudes: para -12, A guarda unidades 2 y decenas 1; SA vale 1.
 [-][-]+<[-][-]<[-]>>>>>>>>[-<<<<<<<+<+>>>>>>>>]<<<<<<<<[->>>>>>>>+<<<<<<<<][-]>[[-]>[-]<][-]>[[-]
 # SUMA Y RESTA: restar equivale a cambiar el signo B y sumar.
 <[-][-]<[-]>>>>>>>>>>>>>[-<<<<<<<<<<<<+<+>>>>>>>>>>>>>]<<<<<<<<<<<<<[->>>>>>>>>>>>>+<<<<<<<<<<<<<][-
@@ -606,6 +630,10 @@
 # MULTIPLICACION: por cada digito B[j], sumar A desplazado j posiciones tantas veces como indique B[j].
 
 # Cada columna propaga un acarreo decimal; se conserva el producto completo en veinte digitos.
+
+# Ejemplo 12 * 34: sumar cuatro veces 12 y tres veces 120, para obtener 408.
+
+# El signo del producto es negativo si solo uno de los operandos es negativo.
 [-][-]<[-]>>>>>>>>>>>>>>[-<<<<<<<<<<<<<+<+>>>>>>>>>>>>>>]<<<<<<<<<<<<<<[->>>>>>>>>>>>>>+<<<<<<<<<<<<
 <<][-]>[[-]>>>>>>>>>>[-]<<<<<<<<<<<[-]>>>>>>>>>[->>+<<<<<<<<<<<+>>>>>>>>>]<<<<<<<<<[->>>>>>>>>+<<<<<
 <<<<][-][-][-]<[-]>>>>>>>>>>>[-<<<<<<<<<<+<+>>>>>>>>>>>]<<<<<<<<<<<[->>>>>>>>>>>+<<<<<<<<<<<][-]>[[-
@@ -1067,6 +1095,16 @@
 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 <<<<<][-]>][-]
 # DIVISION: detectar divisor cero antes de iniciar la division larga decimal.
+
+# Un divisor con todos sus digitos en cero activa BAD; no se ejecuta el bucle de restas.
+
+# En cada paso: resto = resto * 10 + siguiente digito; cada resta exitosa suma uno al digito del cociente.
+
+# El resto anterior es menor que el divisor, por lo que cada digito del cociente requiere como maximo nueve restas.
+
+# Ejemplo 17 / 5: al bajar 1 no se puede restar; al bajar 7, tres restas dejan resto 2 y cociente 3.
+
+# Se descarta el resto y se aplica el signo al cociente; por eso -17 / 5 imprime -3.
 [-][-]<[-]>>>>>>>>>>>>>>>[-<<<<<<<<<<<<<<+<+>>>>>>>>>>>>>>>]<<<<<<<<<<<<<<<[->>>>>>>>>>>>>>>+<<<<<<<
 <<<<<<<<][-]>[[-]>>>>>>>>>>[-]<<<<<<<<<<<[-]>>>>>>>>>[->>+<<<<<<<<<<<+>>>>>>>>>]<<<<<<<<<[->>>>>>>>>
 +<<<<<<<<<][-][-][-]<[-]>>>>>>>>>>>[-<<<<<<<<<<+<+>>>>>>>>>>>]<<<<<<<<<<<[->>>>>>>>>>>+<<<<<<<<<<<][
@@ -3147,6 +3185,10 @@
 >>>>>>>>[-<<<<<<<<<<<<+<+>>>>>>>>>>>>>]<<<<<<<<<<<<<[->>>>>>>>>>>>>+<<<<<<<<<<<<<][-]>[[-]<[-]++++++
 +++++++++++++++++++++++++++++++++++++++.[-]>][-]>][-]>[-]
 # Recorrer los diez digitos de mayor a menor omitiendo ceros iniciales; imprimir al menos el cero final.
+
+# Para imprimir un digito se suma 48 y se usa punto: el valor 5 pasa a ASCII 53, caracter 5.
+
+# Luego se resta 48 para restaurar el valor numerico. Terminar la salida con un salto de linea ASCII 10.
 [-]<[-][-]<[-]>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
