@@ -29,33 +29,23 @@ impl Parser {
          }
     }
 
-    fn procesar(&mut self) -> Result<Vec<Ast>, ParserError> {
+    fn procesar(&mut self, en_loop: bool) -> Result<Vec<Ast>, ParserError> {
         let mut body: Vec<Ast> = Vec::new();
 
         while let Some(&token) = self.source.get(self.ptr) {
             self.ptr += 1;
             match token {
-                TokenKind::LoopStart => body.push(self.procesar_loop()?),
+                TokenKind::LoopStart => body.push(Ast::Loop(self.procesar(true)?)),
+                TokenKind::LoopEnd if en_loop => return Ok(body),
                 _ => body.push(Self::token_to_ast(token)?),
             }
         }
 
-        Ok(body)
-    }
-
-    fn procesar_loop(&mut self) -> Result<Ast, ParserError> {
-        let mut body: Vec<Ast> = Vec::new();
-
-        while let Some(&token) = self.source.get(self.ptr) {
-            self.ptr += 1;
-            match token {
-                TokenKind::LoopStart => body.push(self.procesar_loop()?),
-                TokenKind::LoopEnd => return Ok(Ast::Loop(body)),
-                _ => body.push(Self::token_to_ast(token)?),
-            }
+        if en_loop {
+            Err(ParserError::NotLoopEndTokenError)
+        } else {
+            Ok(body)
         }
-
-        Err(ParserError::NotLoopEndTokenError)
     }
 
     fn token_to_ast(token: TokenKind) -> Result<Ast, ParserError> {
