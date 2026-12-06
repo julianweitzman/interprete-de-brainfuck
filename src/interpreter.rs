@@ -4,21 +4,21 @@ use crate::{error::InterpreterError, parser::Ast};
 
 const CANT_BYTES: usize = 30_000;
 
-struct Interpreter {
+pub struct Interpreter {
     memoria: [u8; CANT_BYTES],
     source: Vec<Ast>,
     ptr: usize,
 }
 
 impl Interpreter {
-    fn new(memoria: [u8; CANT_BYTES], source: Vec<Ast>) -> Self {
+    pub fn new(memoria: [u8; CANT_BYTES], source: Vec<Ast>) -> Self {
         Self {
             memoria,
             source,
             ptr: 0,
         }
     }
-    fn ejecutar(&mut self) -> Result<(), InterpreterError> {
+    pub fn ejecutar(&mut self) -> Result<(), InterpreterError> {
         let mut entrada = std::io::stdin().lock();
         let mut salida = std::io::stdout().lock();
         // Separar temporalmente source permite modificar el estado al recorrerlo.

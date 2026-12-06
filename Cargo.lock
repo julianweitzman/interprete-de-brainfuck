@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "lenguaje-personal"
+name = "interprete_de_brainfuck"
 version = "0.1.0"

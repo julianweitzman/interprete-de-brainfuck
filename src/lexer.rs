@@ -36,6 +36,7 @@ impl Lexer {
                 ',' => TokenKind::Input,
                 '[' => TokenKind::LoopStart,
                 ']' => TokenKind::LoopEnd,
+                caracter if caracter.is_whitespace() => continue,
                 _ => return Err(LexerError::CaracterInvalido(caracter)),
             };
 
