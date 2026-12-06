@@ -13,6 +13,10 @@ pub enum ParserError {
     NotLoopEndTokenError
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InterpreterError {
+    OutOfRangeError,
+}
 
 impl fmt::Display for LexerError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
