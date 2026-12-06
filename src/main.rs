@@ -40,7 +40,7 @@ fn ejecutar_archivo() -> Result<(), String> {
             ParserError::NotLoopEndTokenError => "bucle sin corchete de cierre".to_owned(),
         })?;
 
-    Interpreter::new([0; 30_000], ast)
+    Interpreter::new(ast)
         .ejecutar()
         .map_err(|error| match error {
             InterpreterError::OutOfRangeError => {

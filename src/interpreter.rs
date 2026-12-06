@@ -11,9 +11,9 @@ pub struct Interpreter {
 }
 
 impl Interpreter {
-    pub fn new(memoria: [u8; CANT_BYTES], source: Vec<Ast>) -> Self {
+    pub fn new(source: Vec<Ast>) -> Self {
         Self {
-            memoria,
+            memoria: [0; CANT_BYTES],
             source,
             ptr: 0,
         }
@@ -86,10 +86,8 @@ mod tests {
 
     #[test]
     fn ejecutar_recorre_source_y_lo_conserva() {
-        let mut interpreter = Interpreter::new(
-            [0; CANT_BYTES],
-            vec![Ast::Increment, Ast::MoveRight, Ast::Increment],
-        );
+        let mut interpreter =
+            Interpreter::new(vec![Ast::Increment, Ast::MoveRight, Ast::Increment]);
         interpreter.ejecutar().unwrap();
         assert_eq!(&interpreter.memoria[..2], &[1, 1]);
         assert_eq!(interpreter.ptr, 1);
@@ -98,10 +96,7 @@ mod tests {
 
     #[test]
     fn ejecutar_se_detiene_ante_error_y_conserva_source() {
-        let mut interpreter = Interpreter::new(
-            [0; CANT_BYTES],
-            vec![Ast::Increment, Ast::MoveLeft, Ast::Increment],
-        );
+        let mut interpreter = Interpreter::new(vec![Ast::Increment, Ast::MoveLeft, Ast::Increment]);
         assert_eq!(
             interpreter.ejecutar(),
             Err(InterpreterError::OutOfRangeError)
@@ -112,7 +107,7 @@ mod tests {
 
     #[test]
     fn aritmetica_y_limites() {
-        let mut interpreter = Interpreter::new([0; CANT_BYTES], vec![]);
+        let mut interpreter = Interpreter::new(vec![]);
         let mut entrada = std::io::empty();
         let mut salida = Vec::new();
         interpreter
@@ -138,7 +133,7 @@ mod tests {
 
     #[test]
     fn bucle_entrada_y_salida() {
-        let mut interpreter = Interpreter::new([0; CANT_BYTES], vec![]);
+        let mut interpreter = Interpreter::new(vec![]);
         let mut entrada = &b"\x03"[..];
         let mut salida = Vec::new();
         for comando in [
