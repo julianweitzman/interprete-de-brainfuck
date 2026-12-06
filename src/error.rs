@@ -1,9 +1,17 @@
 use std::fmt;
 
+use crate::lexer::TokenKind;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LexerError {
     CaracterInvalido(char),
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParserError {
+    LoopTokenError(TokenKind)
+}
+
 
 impl fmt::Display for LexerError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
